@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3 uid="uid://dy0br3fx20rgn"]
+
+[ext_resource type="Script" uid="uid://dr1nittswjgun" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
+[ext_resource type="Texture2D" path="res://assets/items/cherries.png" id="2_cherry"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_heart"]
+atlas = ExtResource("2_cherry")
+region = Rect2(0, 0, 32, 32)
+
+[node name="Hud" type="Node2D" unique_id=23359953]
+script = ExtResource("1_0mwgc")
+health_texture = SubResource("AtlasTexture_heart")
+
+[node name="Panel" type="Panel" parent="." unique_id=989008394]
+offset_right = 234.0
+offset_bottom = 60.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel" unique_id=968679834]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 228.0
+offset_bottom = 54.0
+
+[node name="InfoLabel" type="Label" parent="." unique_id=1773402213]
+offset_left = 8.0
+offset_top = 66.0
+offset_right = 300.0
+offset_bottom = 140.0
