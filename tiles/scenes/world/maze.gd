@@ -3,7 +3,7 @@ extends Node2D
 # Размер лабиринта в комнатах
 @export var width: int = 15
 @export var height: int = 10
-@export var border: int = 2
+@export var border: int = 20
 
 @onready var water: TileMapLayer = $water
 @onready var ground: TileMapLayer = $ground
