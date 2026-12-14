@@ -15,11 +15,11 @@ var walls: StaticBody2D = null
 func _ready() -> void:
 	generate_maze()
 
-# Метод нужен для GameWorld, чтобы поставить игрока в центр лабиринта
+# Ставим котика снаружи перед входом в лабиринт (слева по центру)
 func _place_character(character: CharacterBody2D) -> void:
-	var start_room := Vector2i(width, height) / 2
-	var start_cell := Vector2i(border + start_room.x * 2 + 1, border + start_room.y * 2 + 1)
-	character.global_position = ground.to_global(ground.map_to_local(start_cell))
+	var mid_y := (Vector2i(width, height) / 2).y
+	var spawn_cell := Vector2i(border - 2, border + mid_y * 2 + 1)
+	character.global_position = ground.to_global(ground.map_to_local(spawn_cell))
 
 # Поиск корня множества (DSU)
 func find_root(x: int) -> int:
@@ -39,11 +39,11 @@ func generate_maze() -> void:
 	water.clear()
 	ground.clear()
 
-	# Общий размер карты в тайлах
+	# Общий размер лабиринта в тайлах
 	var map_w := width * 2 + 1
 	var map_h := height * 2 + 1
 
-	# 1. Заливаем всё водой (это будут стены лабиринта)
+	# 1. Заливаем фон (пол, по которому ходит персонаж)
 	for x in range(map_w + border * 2):
 		for y in range(map_h + border * 2):
 			water.set_cell(Vector2i(x, y), 0, Vector2i(randi() % 4, 0))
@@ -53,13 +53,19 @@ func generate_maze() -> void:
 	for i in range(width * height):
 		parent.append(i)
 
-	# Список клеток, где будет трава (проходы)
-	var floor_cells: Array[Vector2i] = []
+	# Клетки, где будут проходы (без стен)
+	var floor_set: Dictionary = {}
 
 	# Добавляем сами комнаты
 	for x in range(width):
 		for y in range(height):
-			floor_cells.append(Vector2i(border + x * 2 + 1, border + y * 2 + 1))
+			floor_set[Vector2i(border + x * 2 + 1, border + y * 2 + 1)] = true
+
+	# Делаем вход слева и выход справа по центру
+	var mid_y := (Vector2i(width, height) / 2).y
+	var gate_y := border + mid_y * 2 + 1
+	floor_set[Vector2i(border, gate_y)] = true
+	floor_set[Vector2i(border + map_w - 1, gate_y)] = true
 
 	# 3. Собираем все стены (рёбра) между соседними комнатами
 	var edges: Array = []
@@ -83,32 +89,29 @@ func generate_maze() -> void:
 
 		if find_root(id_a) != find_root(id_b):
 			unite(id_a, id_b)
-			# Координата стены между комнатами a и b на тайловой карте
 			var wall_x := border + a.x + b.x + 1
 			var wall_y := border + a.y + b.y + 1
-			floor_cells.append(Vector2i(wall_x, wall_y))
+			floor_set[Vector2i(wall_x, wall_y)] = true
 
-	# 5. Рисуем проходимые клетки травой (автотайлинг сам соединит дорожки)
-	ground.set_cells_terrain_connect(floor_cells, 0, 0)
-
-	# 6. Добавляем коллизии на стены (клетки с водой вокруг и внутри лабиринта)
+	# 5. Все остальные клетки лабиринта становятся зелёными стенами с коллизией
 	if walls:
 		walls.queue_free()
 	walls = StaticBody2D.new()
 	add_child(walls)
 
-	var floor_set: Dictionary = {}
-	for cell in floor_cells:
-		floor_set[cell] = true
-
 	var wall_shape := RectangleShape2D.new()
 	wall_shape.size = Vector2(14, 14)
 
+	var wall_cells: Array[Vector2i] = []
 	for x in range(border, border + map_w):
 		for y in range(border, border + map_h):
 			var cell := Vector2i(x, y)
 			if not floor_set.has(cell):
+				wall_cells.append(cell)
 				var col := CollisionShape2D.new()
 				col.shape = wall_shape
 				col.position = ground.map_to_local(cell)
 				walls.add_child(col)
+
+	# 6. Рисуем стены зелёным тайлсетом
+	ground.set_cells_terrain_connect(wall_cells, 0, 0)
