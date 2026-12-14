@@ -15,9 +15,10 @@ var walls: StaticBody2D = null
 func _ready() -> void:
 	generate_maze()
 
-# Метод нужен для GameWorld, чтобы поставить игрока на старт
+# Метод нужен для GameWorld, чтобы поставить игрока в центр лабиринта
 func _place_character(character: CharacterBody2D) -> void:
-	var start_cell := Vector2i(border + 1, border + 1)
+	var start_room := Vector2i(width, height) / 2
+	var start_cell := Vector2i(border + start_room.x * 2 + 1, border + start_room.y * 2 + 1)
 	character.global_position = ground.to_global(ground.map_to_local(start_cell))
 
 # Поиск корня множества (DSU)
