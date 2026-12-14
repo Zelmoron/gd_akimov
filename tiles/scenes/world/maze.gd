@@ -10,6 +10,7 @@ extends Node2D
 
 # Массив родителей для системы непересекающихся множеств (DSU)
 var parent: Array[int] = []
+var walls: StaticBody2D = null
 
 func _ready() -> void:
 	generate_maze()
@@ -88,3 +89,25 @@ func generate_maze() -> void:
 
 	# 5. Рисуем проходимые клетки травой (автотайлинг сам соединит дорожки)
 	ground.set_cells_terrain_connect(floor_cells, 0, 0)
+
+	# 6. Добавляем коллизии на стены (клетки с водой вокруг и внутри лабиринта)
+	if walls:
+		walls.queue_free()
+	walls = StaticBody2D.new()
+	add_child(walls)
+
+	var floor_set: Dictionary = {}
+	for cell in floor_cells:
+		floor_set[cell] = true
+
+	var wall_shape := RectangleShape2D.new()
+	wall_shape.size = Vector2(14, 14)
+
+	for x in range(border, border + map_w):
+		for y in range(border, border + map_h):
+			var cell := Vector2i(x, y)
+			if not floor_set.has(cell):
+				var col := CollisionShape2D.new()
+				col.shape = wall_shape
+				col.position = ground.map_to_local(cell)
+				walls.add_child(col)
