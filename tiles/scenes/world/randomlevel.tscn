@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cn635r4ms1iij"]
+
+[ext_resource type="Script" uid="uid://v1y7f0630e12" path="res://scenes/world/randomlevel.gd" id="1_x7e83"]
+[ext_resource type="AudioStream" uid="uid://dldx370200rcr" path="res://assets/sound/background_2.ogg" id="2_fe77h"]
+[ext_resource type="TileSet" uid="uid://deohg0uwni0qp" path="res://assets/tilesets/water.tres" id="3_ky2u1"]
+[ext_resource type="TileSet" uid="uid://bc7fwbp8ck32f" path="res://assets/tilesets/ground.tres" id="4_7jvyq"]
+[ext_resource type="TileSet" uid="uid://cop1xy475jerh" path="res://assets/tilesets/trees.tres" id="5_xnmsf"]
+
+[node name="Randomlevel" type="Node2D" unique_id=1763578174]
+script = ExtResource("1_x7e83")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1688619530]
+stream = ExtResource("2_fe77h")
+autoplay = true
+
+[node name="water" type="TileMapLayer" parent="." unique_id=1840131178]
+tile_set = ExtResource("3_ky2u1")
+
+[node name="ground" type="TileMapLayer" parent="." unique_id=1432380406]
+tile_set = ExtResource("4_7jvyq")
+
+[node name="trees" type="TileMapLayer" parent="." unique_id=435979580]
+tile_set = ExtResource("5_xnmsf")
+
+[node name="creatures" type="Node2D" parent="." unique_id=163985313]

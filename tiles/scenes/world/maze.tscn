@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/maze.gd" id="1_maze"]
+[ext_resource type="TileSet" uid="uid://deohg0uwni0qp" path="res://assets/tilesets/water.tres" id="2_water"]
+[ext_resource type="TileSet" uid="uid://bc7fwbp8ck32f" path="res://assets/tilesets/ground.tres" id="3_ground"]
+
+[node name="Maze" type="Node2D"]
+script = ExtResource("1_maze")
+
+[node name="water" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_water")
+
+[node name="ground" type="TileMapLayer" parent="."]
+tile_set = ExtResource("3_ground")
